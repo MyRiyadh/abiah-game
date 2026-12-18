@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>تعرف الرياض؟ — لوحة البوث A3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/arcade.css">
+<style>
+@page{size:A3 portrait;margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;padding:16px;background:var(--deep);color:var(--cream)}
+.toolbar p{margin:0;font-size:14px;opacity:.85;max-width:60ch}
+.stagewrap{display:flex;justify-content:center;padding:24px 12px 48px}
+.frame{width:calc(297mm * var(--k,1));height:calc(420mm * var(--k,1))}
+.sheet{width:297mm;height:420mm;transform:scale(var(--k,1));transform-origin:top right;box-shadow:0 10px 40px #0005;
+  background:var(--green);color:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:16mm 16mm 0;gap:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;
+  background-image:radial-gradient(#ffffff14 .5mm,transparent .6mm);background-size:5mm 5mm}
+.sheet .brand{font-size:11mm;gap:3mm;color:var(--cream)}
+.sheet .brand small{font-size:6mm}
+.sheet .dots{gap:1.4mm}.sheet .dots i{width:4mm;height:4mm}
+.sheet .marq{transform:none;width:236mm;font-size:30mm;line-height:1.2;padding:5mm 10mm 3mm;border-width:2mm;border-radius:7mm;box-shadow:0 3mm 0 var(--deep);margin:2mm 0 0}
+.sheet .marq::before,.sheet .marq::after{inset:2.2mm;border-radius:4.5mm;background-size:7mm 7mm;padding:2.6mm;background-image:radial-gradient(circle,#fff6d8 1.1mm,transparent 1.3mm)}
+.sheet .marq::after{background-position:3.5mm 3.5mm}
+.sheet .call{font-family:Lalezar,sans-serif;font-size:16mm;line-height:1.15;color:var(--gold);margin:0;text-shadow:1mm 1mm 0 var(--deep)}
+.sheet .qr{background:#fff;border:2.2mm solid var(--deep);border-radius:6mm;padding:5mm;width:168mm;aspect-ratio:1;box-shadow:5mm 5mm 0 var(--gold);rotate:-2deg}
+.sheet .qr svg{display:block;width:100%;height:auto}
+.sheet .url{font-size:5.4mm;opacity:.9;direction:ltr;margin-top:1mm}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;width:100%}
+.steps div{background:var(--deep);border:1.2mm solid #0b120e;border-radius:4mm;padding:3mm 3mm 3.4mm;font-size:5.6mm;font-weight:700;line-height:1.35}
+.steps b{display:block;font-family:"Press Start 2P",monospace;font-size:5mm;color:var(--gold);margin-bottom:1.6mm}
+.prizeline{font-family:Lalezar,sans-serif;font-size:9mm;color:var(--cream);margin:0}
+.prizeline span{background:var(--hot);color:#fff;border-radius:3mm;padding:0 4mm;display:inline-block;transform:rotate(-2deg)}
+.sheet .sky{color:#24452f;width:calc(100% + 32mm);margin:auto -16mm 0;flex:none}
+.sheet .stars svg{width:4mm;height:4mm}
+@media print{
+  html,body{background:none;margin:0}
+  .toolbar{display:none}
+  .stagewrap{padding:0;display:block}
+  .frame{width:297mm;height:420mm}
+  .sheet{transform:none;box-shadow:none;break-after:avoid;page-break-after:avoid}
+  *,*::before,*::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" id="print" type="button">اطبعها A3</button>
+  <p>في نافذة الطباعة: المقاس A3، الهوامش «بدون»، وفعّل «رسومات الخلفية» عشان تطلع الألوان.</p>
+</div>
+<div class="stagewrap"><div class="frame" id="frame">
+  <article class="sheet" id="sheet" aria-label="لوحة البوث">
+    <div class="stars" id="stars"></div>
+    <div class="brand"><span class="dots"><i></i><i></i><i></i></span>ماي رياض <small>× عبيّة</small></div>
+    <h1 class="marq">تعرف الرياض؟</h1>
+    <p class="call">امسح الكود وسجّل فريقك</p>
+    <div class="qr" id="qr"></div>
+    <div class="url" id="url"></div>
+    <div class="steps">
+      <div><b>1</b>سجّلوا فريقكم، شخصين</div>
+      <div><b>2</b>انتظروا دوركم على الشاشة</div>
+      <div><b>3</b>اضغطوا الـbuzzer وجاوبوا</div>
+    </div>
+    <p class="prizeline"><span>أعلى فريق كل يوم ياخذ جائزة</span></p>
+    <div id="skyline"></div>
+  </article>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="js/poster.js"></script>
+</body>
+</html>

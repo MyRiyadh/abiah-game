@@ -1,0 +1,16 @@
+{
+  "name": "abiah-game",
+  "private": true,
+  "description": "تعرف الرياض؟ — the MyRiyadh booth trivia buzzer for Abiah, 11–15 January 2027. Static site in site/.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-questions.mjs",
+    "check:sources": "node scripts/check-questions.mjs --online",
+    "serve": "node tests/servers.mjs",
+    "test": "node scripts/check-questions.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "peer": "^1.0.2"
+  }
+}
