@@ -1,7 +1,8 @@
 // Shared by join.html and play.html: the arcade buzzer, the countdown and
 // the "lost the screen" banner. Phones never decide anything: they show the
 // host's state and send presses.
-import { $, esc, pad2, sky, beep, PTS_STEAL } from './common.js';
+import { $, esc, pad2, sky, PTS_STEAL } from './common.js';
+import { buzzer } from './sound.js';
 import { startClient } from './net.js';
 
 export const SKY = sky(1, 'mini-sky');
@@ -97,7 +98,7 @@ export function onPress(handler) {
       e.preventDefault();
     }
     if (navigator.vibrate) navigator.vibrate(60);
-    beep(620, 0.12, 'square', 0.05);
+    buzzer(b.classList.contains('s1') ? 1 : 0);
     handler();
   };
   document.addEventListener('pointerdown', fire);

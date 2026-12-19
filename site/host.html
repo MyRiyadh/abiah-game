@@ -13,7 +13,8 @@
 <style>
 .top .wrap{max-width:none}
 .top nav{margin-inline-start:12px}
-.top .conn{margin-inline-start:auto}
+.top .sound{margin-inline-start:auto;border-radius:10px;padding:4px 14px;background:transparent;color:var(--cream);border:2px solid #3d5c4b;font-size:14px;font-weight:600}
+.top .sound[data-on=false]{background:var(--hot);border-color:var(--hot);color:#fff}
 .conn .hid{font-family:ui-monospace,Consolas,monospace;font-size:12px;opacity:.75;direction:ltr}
 .conn .ph{background:#24382c;border-radius:8px;padding:2px 10px}
 .hostmain{max-width:none;padding:34px clamp(12px,1.6vw,28px) 20px}
@@ -31,6 +32,7 @@
 .host .tv{min-height:min(70vh,760px)}
 .host .team b{font-size:clamp(15px,1.25vw,26px)}
 .host .team span{font-size:clamp(22px,2.4vw,48px)}
+.host .sc{gap:26px} /* room for the pressing team's box to grow without covering the counter */
 .host .qn{font-size:clamp(13px,.9vw,18px)}
 .host .qn strong{font-size:clamp(12px,1vw,20px)}
 .host .sec{font-size:clamp(12px,1vw,20px)}
@@ -104,6 +106,7 @@
     <button type="button" data-view="game" aria-pressed="true">اللعبة</button>
     <button type="button" data-view="board" aria-pressed="false">لوحة الصدارة</button>
   </nav>
+  <button class="sound" id="sound" type="button" data-on="false">الصوت مقفّل، اضغط هنا</button>
   <div class="conn" id="conn" data-state="connecting" role="status">
     <span class="led" aria-hidden="true"></span><span id="connText">نتصل…</span><span class="hid" id="hostId"></span><span class="ph" id="phones">0 جوال</span>
   </div>

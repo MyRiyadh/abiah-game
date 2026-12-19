@@ -2,10 +2,11 @@
 // leaderboard. Everything is saved to localStorage, so a reload resumes.
 import {
   HOST_ID, ROUNDS, T_BUZZ, T_ANSWER, T_STEAL, PTS, PTS_STEAL, MAX_TEAM, MAX_PLAYER, LETTERS, EVENT_DAYS, TRIAL,
-  $, esc, pad2, clean, uid, readJSON, writeJSON, sky, STARS, beep, jingle, confetti, plus, shake, qrSvg, pageUrl,
+  $, esc, pad2, clean, uid, readJSON, writeJSON, sky, STARS, confetti, plus, shake, qrSvg, pageUrl,
   riyadhDate, boardKeyFor, boardLabel,
 } from './common.js';
 import { startHost, serverMode } from './net.js';
+import { beep, buzzer, jingle, wrong, soundOn } from './sound.js';
 
 const KEY = 'abiah.host.v1';   // match, round and queue
 const BKEY = 'abiah.board.v1'; // leaderboard: { 'YYYY-MM-DD' | 'trial': [{ n, p, s, at, m }] }
@@ -114,7 +115,7 @@ function buzz(t) {
   S.buzz = t; S.phase = 'locked';
   S.msg = `<b>${esc(S.teams[t].n)}</b> ضغط أول! جاوبوا خلال ${T_ANSWER} ثواني`;
   setTimer(T_ANSWER);
-  commit(); beep(620, 0.3, 'sawtooth');
+  buzzer(t); commit();
   return true;
 }
 function answer(k) {
@@ -131,7 +132,7 @@ function answer(k) {
   }
   S.tried.push(t);
   if (k >= 0) S.wrong.push(k);
-  beep(110, 0.45, 'sawtooth'); shake($('cab'));
+  wrong(); shake($('cab'));
   if (S.tried.length > 1) {
     S.phase = 'reveal'; S.buzz = null;
     S.msg = 'ما أحد جاوب صح.';
@@ -285,6 +286,14 @@ function renderConn() {
   }).join('');
 }
 setInterval(renderConn, 1000);
+// Chrome keeps the page silent after a reload until someone clicks it. Say so, or the TV buzzes in silence.
+function renderSound() {
+  const on = soundOn(), el = $('sound');
+  if (el.dataset.on === String(on)) return;
+  el.dataset.on = String(on);
+  el.textContent = on ? 'جرّب الصوت' : 'الصوت مقفّل، اضغط هنا';
+}
+setInterval(renderSound, 250);
 function renderQr() {
   const url = pageUrl('join.html', hostId !== HOST_ID ? { h: hostId } : null);
   $('qr').innerHTML = qrSvg(url, { label: 'رمز التسجيل' });
@@ -352,6 +361,7 @@ document.addEventListener('click', (e) => {
   else if (el.id === 'startq' || el.id === 'nextMatch') startMatch();
   else if (el.id === 'save') saveBoard();
   else if (el.id === 'csv') downloadCsv();
+  else if (el.id === 'sound') { buzzer(0); setTimeout(() => buzzer(1), 1000); }
 });
 $('addf').addEventListener('submit', (e) => {
   e.preventDefault();

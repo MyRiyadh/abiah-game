@@ -22,6 +22,12 @@ Phones talk to the laptop over WebRTC through the free public PeerJS server. Not
 | `1`–`4` | the answer the team said (clicking the option works too) |
 | `R` | new round with the same two teams |
 
+## Sound
+
+A press plays a game-show buzzer on the phone that pressed and on the TV. Each team has its own pitch. The sounds are made in `site/js/sound.js`, so there are no audio files.
+
+Browsers block sound until someone clicks the page. After opening or reloading `host.html`, click the sound button in the top bar: it plays both buzzers, so use it to set the TV volume too. While sound is blocked the button is orange and says "الصوت مقفّل، اضغط هنا".
+
 ## Adding or changing questions
 
 Edit `site/questions.json`. Each question looks like this:
@@ -61,7 +67,7 @@ npx playwright install chromium
 npm test                 # the question checker, then Playwright
 ```
 
-The tests start a local static server on :4173 and a local PeerJS server on :9000. Then a host, two phones that register through `join.html`, a third waiting team and a `play.html` phone play a full match. The match covers a correct buzz, a wrong answer then a steal, a timeout, a host reload in the middle of a match, the end screen and saving to the leaderboard. Other tests check that phone screens fit 360 px and that the TV fits 1920×1080. They also check the poster prints as one A3 page, a second host falls back to `-2`, and the leaderboard picks the right Abiah day in Riyadh time.
+The tests start a local static server on :4173 and a local PeerJS server on :9000. Then a host, two phones that register through `join.html`, a third waiting team and a `play.html` phone play a full match. The match covers a correct buzz, a wrong answer then a steal, a timeout, a host reload in the middle of a match, the end screen and saving to the leaderboard. `tests/sound.e2e.mjs` measures that a press is really heard on the phone and the TV under Chrome's normal sound blocking. Other tests check that phone screens fit 360 px and that the TV fits 1920×1080. They also check the poster prints as one A3 page, a second host falls back to `-2`, and the leaderboard picks the right Abiah day in Riyadh time.
 
 `site/js/config.js` is the only switch between the public PeerJS cloud and a local server. The tests swap it in the browser, so the file in the repo always stays `'public'`.
 

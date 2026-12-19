@@ -1,4 +1,4 @@
-// Shared bits for every page: constants, Riyadh dates, sound, effects, QR.
+// Shared bits for every page: constants, Riyadh dates, effects, QR.
 
 export const HOST_ID = 'myriyadh-abiah-host';
 export const ROUNDS = 10;
@@ -69,18 +69,6 @@ export const sky = (tiles = 1, cls = 'sky') =>
 export const STARS = '<div class="stars">' + [[8, 12], [22, 30], [46, 8], [64, 24], [82, 10], [93, 34]]
   .map(([x, y], i) => `<svg style="left:${x}%;top:${y}%;animation-delay:${i * 0.23}s"><use href="#star"/></svg>`).join('') + '</div>';
 
-// Sound: WebAudio square waves, as in the prototype.
-let ac = null;
-export function beep(f, d, type = 'square', vol = 0.07) {
-  try {
-    ac = ac || new AudioContext();
-    if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = f; g.gain.value = vol;
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
-  } catch { /* no audio: fine */ }
-}
-export const jingle = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12), i * 110));
 export const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export function confetti(fx, n) {
