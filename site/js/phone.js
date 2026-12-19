@@ -98,7 +98,7 @@ export function onPress(handler) {
       e.preventDefault();
     }
     if (navigator.vibrate) navigator.vibrate(60);
-    buzzer(b.classList.contains('s1') ? 1 : 0);
+    buzzer();
     handler();
   };
   document.addEventListener('pointerdown', fire);

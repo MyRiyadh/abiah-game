@@ -32,7 +32,7 @@ async function device(kind) {
       return connect.call(this, to, ...rest);
     };
     const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...a) { window.buzzes.push(this.buffer.getChannelData(0)[2000]); return start.apply(this, a); };
+    AudioBufferSourceNode.prototype.start = function (...a) { window.buzzes.push(this.buffer.duration); return start.apply(this, a); };
     window.heard = () => loudest;
     window.hush = () => { loudest = 0; window.buzzes = []; };
   });
@@ -50,7 +50,7 @@ async function press(page) {
   await page.locator('#buzz').tap({ force: true });
 }
 
-test('a press is heard on the phone and on the TV, with a different buzzer per team', async () => {
+test('a press plays the recorded buzzer on the phone and on the TV', async () => {
   const host = await device('tv');
   await host.goto('/host.html');
   await expect(host.locator('#conn')).toHaveAttribute('data-state', 'open', { timeout: 30_000 });
@@ -71,23 +71,22 @@ test('a press is heard on the phone and on the TV, with a different buzzer per t
   await expect.poll(() => heard(host), { message: 'TV is heard' }).toBeGreaterThan(0.3);
   expect(await buzzes(host)).toHaveLength(1);
   expect(await heard(B), 'the phone that did not press stays quiet').toBe(0);
-  const teamA = (await buzzes(host))[0];
+  expect((await buzzes(host))[0], 'the recording, not a fallback beep').toBeCloseTo(0.7, 1);
 
-  // Wrong answer passes it to B, whose buzzer is the other one.
+  // Wrong answer passes it to B.
   const bank = await (await fetch('http://localhost:4173/questions.json')).json();
   const text = (await host.locator('.qt').textContent()).trim();
   await host.locator(`.opt[data-k="${(bank.find((x) => x.q === text).a + 1) % 4}"]`).click();
   await host.evaluate(() => window.hush());
   await press(B);
   await expect.poll(() => buzzes(host)).toHaveLength(1);
-  expect((await buzzes(host))[0]).not.toBe(teamA);
   // The pressing team's box grows; it must not cover the question counter.
   await expect.poll(() => host.evaluate(() => {
     const c = document.querySelector('.qn strong'), r = document.createRange(); r.selectNodeContents(c);
     const n = r.getBoundingClientRect();
     return [...document.querySelectorAll('.team')].some((t) => { const b = t.getBoundingClientRect(); return b.left < n.right && b.right > n.left; });
   })).toBe(false);
-  expect((await buzzes(B))[0]).toBe((await buzzes(host))[0]);
+  expect(await buzzes(B)).toHaveLength(1);
 
   // After a reload Chrome blocks sound: the host page says so, and one click brings it back.
   await host.reload();
@@ -97,7 +96,7 @@ test('a press is heard on the phone and on the TV, with a different buzzer per t
   await host.click('#sound');
   await expect(host.locator('#sound')).toHaveAttribute('data-on', 'true');
   await expect.poll(() => heard(host)).toBeGreaterThan(0.3);
-  await expect.poll(() => buzzes(host), { message: 'the test button plays both buzzers' }).toHaveLength(2);
+  await expect.poll(() => buzzes(host), { message: 'the button plays the buzzer' }).toHaveLength(1);
   await host.screenshot({ path: 'test-results/screens/tv-sound-on.png' });
 
   // A phone that reloads mid-match still buzzes on its very first touch.

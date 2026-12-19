@@ -115,7 +115,7 @@ function buzz(t) {
   S.buzz = t; S.phase = 'locked';
   S.msg = `<b>${esc(S.teams[t].n)}</b> ضغط أول! جاوبوا خلال ${T_ANSWER} ثواني`;
   setTimer(T_ANSWER);
-  buzzer(t); commit();
+  buzzer(); commit();
   return true;
 }
 function answer(k) {
@@ -361,7 +361,7 @@ document.addEventListener('click', (e) => {
   else if (el.id === 'startq' || el.id === 'nextMatch') startMatch();
   else if (el.id === 'save') saveBoard();
   else if (el.id === 'csv') downloadCsv();
-  else if (el.id === 'sound') { buzzer(0); setTimeout(() => buzzer(1), 1000); }
+  else if (el.id === 'sound') buzzer();
 });
 $('addf').addEventListener('submit', (e) => {
   e.preventDefault();
