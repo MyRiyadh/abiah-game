@@ -2,29 +2,27 @@
 // Browsers keep a page silent until someone touches it, so the first tap or key
 // on the page unlocks the sound (see the bottom of this file).
 
-// One buzzer per team, close enough to sound like a set and far enough apart to tell who pressed.
-const BUZZ_HZ = [138, 185];
-const BUZZ_SEC = 0.8;
+// One buzzer per team, the same sound on two notes (G4 and B4), so you can tell who pressed.
+const BUZZ_HZ = [392, 494];
+const BUZZ_SEC = 0.42;
 // A sound that couldn't start within this time is dropped, not played late.
 const STALE_MS = 600;
 
 /**
- * The game-show buzzer, as raw samples: two slightly detuned sawtooths and a
- * narrow pulse (the rattle), overdriven, with the deep bass rolled off because
- * phone speakers can't play it and it would only eat volume.
+ * The quiz buzzer, as raw samples: one clean, steady note with a few soft
+ * overtones for the buzz. Short, mid-pitched and undistorted on purpose: a
+ * deep, overdriven buzzer sounded like an alarm.
  */
 export function buzzerSamples(rate, hz) {
   const n = Math.round(rate * BUZZ_SEC), out = new Float32Array(n);
-  const saw = (t, f) => 2 * ((t * f) % 1) - 1;
-  const lp = 1 - Math.exp((-2 * Math.PI * 5200) / rate), hp = Math.exp((-2 * Math.PI * 500) / rate);
-  let low = 0, prev = 0, high = 0, peak = 0;
+  const tones = [[1, 1], [2, 0.45], [3, 0.4], [4, 0.18], [5, 0.16], [7, 0.07]]; // [overtone, level]
+  let peak = 0;
   for (let i = 0; i < n; i++) {
     const t = i / rate;
-    const raw = saw(t, hz) + 0.8 * saw(t, hz * 1.013) + 0.7 * ((t * hz * 2) % 1 < 0.22 ? 1 : -0.28);
-    low += lp * (Math.tanh(raw * 1.6) - low);
-    high = hp * (high + low - prev); prev = low;
-    const env = Math.min(1, t / 0.004) * Math.min(1, (BUZZ_SEC - t) / 0.07);
-    out[i] = Math.tanh(high * 3) * env; // squash the peaks: louder at the same volume
+    let v = 0;
+    for (const [k, level] of tones) v += level * Math.sin(2 * Math.PI * hz * k * t);
+    const hold = t < 0.2 ? 1 : Math.exp(-(t - 0.2) / 0.05);
+    out[i] = v * Math.min(1, t / 0.006) * hold * Math.min(1, (BUZZ_SEC - t) / 0.02);
     peak = Math.max(peak, Math.abs(out[i]));
   }
   for (let i = 0; i < n; i++) out[i] /= peak;
@@ -55,7 +53,7 @@ function whenReady(play) {
 }
 
 /** The buzzer of team 0 or 1. */
-export function buzzer(team, vol = 0.8) {
+export function buzzer(team, vol = 0.45) {
   whenReady((a) => {
     const src = a.createBufferSource(), g = a.createGain();
     src.buffer = buffers[team === 1 ? 1 : 0]; g.gain.value = vol;

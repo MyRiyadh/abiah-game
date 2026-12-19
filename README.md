@@ -24,7 +24,7 @@ Phones talk to the laptop over WebRTC through the free public PeerJS server. Not
 
 ## Sound
 
-A press plays a game-show buzzer on the phone that pressed and on the TV. Each team has its own pitch. The sounds are made in `site/js/sound.js`, so there are no audio files.
+A press plays a short quiz buzzer on the phone that pressed and on the TV. Each team has its own pitch. The sounds are made in `site/js/sound.js`, so there are no audio files.
 
 Browsers block sound until someone clicks the page. After opening or reloading `host.html`, click the sound button in the top bar: it plays both buzzers, so use it to set the TV volume too. While sound is blocked the button is orange and says "الصوت مقفّل، اضغط هنا".
 
