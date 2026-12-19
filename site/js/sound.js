@@ -2,27 +2,31 @@
 // Browsers keep a page silent until someone touches it, so the first tap or key
 // on the page unlocks the sound (see the bottom of this file).
 
-// One buzzer per team, the same sound on two notes (G4 and B4), so you can tell who pressed.
-const BUZZ_HZ = [392, 494];
-const BUZZ_SEC = 0.42;
+// One buzzer per team, the same buzz on two notes, so you can tell who pressed.
+const BUZZ_HZ = [233, 294];
+const BUZZ_SEC = 0.55;
 // A sound that couldn't start within this time is dropped, not played late.
 const STALE_MS = 600;
 
 /**
- * The quiz buzzer, as raw samples: one clean, steady note with a few soft
- * overtones for the buzz. Short, mid-pitched and undistorted on purpose: a
- * deep, overdriven buzzer sounded like an alarm.
+ * The classic game-show buzz, as raw samples: one steady electric pulse wave
+ * that starts and stops dead. Built from its overtones so it stays clean; keep
+ * it undistorted and above ~200 Hz, because deeper and dirtier sounds like an alarm.
  */
 export function buzzerSamples(rate, hz) {
   const n = Math.round(rate * BUZZ_SEC), out = new Float32Array(n);
-  const tones = [[1, 1], [2, 0.45], [3, 0.4], [4, 0.18], [5, 0.16], [7, 0.07]]; // [overtone, level]
+  const tones = [];
+  for (let k = 1; k * hz < 6000; k++) {
+    const f = k * hz, pulse = Math.sin(Math.PI * k * 0.18) / k;
+    const bass = f / Math.hypot(f, 600), treble = 1 / (1 + (f / 3000) ** 2); // less hum, less hiss
+    tones.push([k, pulse * bass * treble]);
+  }
   let peak = 0;
   for (let i = 0; i < n; i++) {
     const t = i / rate;
     let v = 0;
-    for (const [k, level] of tones) v += level * Math.sin(2 * Math.PI * hz * k * t);
-    const hold = t < 0.2 ? 1 : Math.exp(-(t - 0.2) / 0.05);
-    out[i] = v * Math.min(1, t / 0.006) * hold * Math.min(1, (BUZZ_SEC - t) / 0.02);
+    for (const [k, level] of tones) v += level * Math.cos(2 * Math.PI * hz * k * t);
+    out[i] = v * Math.min(1, t / 0.005) * Math.min(1, (BUZZ_SEC - t) / 0.02);
     peak = Math.max(peak, Math.abs(out[i]));
   }
   for (let i = 0; i < n; i++) out[i] /= peak;
